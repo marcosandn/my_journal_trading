@@ -1,0 +1,532 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  .lj-root {
+    --lj-bg: #0F1613;
+    --lj-panel: #161F1A;
+    --lj-panel-2: #1C2620;
+    --lj-border: #263229;
+    --lj-border-soft: #1E2822;
+    --lj-text: #EAEFE9;
+    --lj-text-2: #8FA398;
+    --lj-text-3: #566A61;
+    --lj-gain: #4FD1A5;
+    --lj-gain-dim: #234A3B;
+    --lj-loss: #E2685A;
+    --lj-loss-dim: #4A2A24;
+    --lj-gold: #D6AD60;
+    --lj-font-serif: 'Newsreader', serif;
+    --lj-font-sans: 'Inter', sans-serif;
+    --lj-font-mono: 'IBM Plex Mono', monospace;
+    background: var(--lj-bg);
+    color: var(--lj-text);
+    font-family: var(--lj-font-sans);
+    padding: 32px 26px 44px;
+    border-radius: 18px;
+    max-width: 720px;
+    margin: 0 auto;
+    border: 1px solid var(--lj-border-soft);
+  }
+  .lj-root * { box-sizing: border-box; }
+  .lj-panel-block { background: var(--lj-panel); border: 1px solid var(--lj-border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .lj-eyebrow { font-family: var(--lj-font-mono); font-size: 11px; letter-spacing: 0.14em; color: var(--lj-gold); text-transform: uppercase; }
+  .lj-title { font-family: var(--lj-font-serif); font-style: italic; font-weight: 400; font-size: 32px; margin: 6px 0 3px; color: var(--lj-text); }
+  .lj-sub { font-size: 13px; color: var(--lj-text-2); margin: 0 0 22px; }
+  .lj-section-label { font-family: var(--lj-font-serif); font-style: italic; font-size: 18px; color: var(--lj-text); }
+  .lj-label { font-size: 11px; color: var(--lj-text-2); font-family: var(--lj-font-sans); }
+  .lj-btn {
+    font-family: var(--lj-font-sans); font-size: 13px; font-weight: 500;
+    background: transparent; color: var(--lj-text); border: 1px solid var(--lj-border);
+    padding: 9px 16px; border-radius: 8px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .lj-btn:hover { border-color: var(--lj-text-3); background: var(--lj-panel-2); }
+  .lj-btn-gain { border-color: var(--lj-gain); color: var(--lj-gain); }
+  .lj-icon-btn { background: transparent; border: 1px solid var(--lj-border); color: var(--lj-text-2); width: 28px; height: 28px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .lj-icon-btn:hover { border-color: var(--lj-text-3); color: var(--lj-text); }
+  .lj-input, .lj-select {
+    width: 100%; background: var(--lj-panel-2); border: 1px solid var(--lj-border); color: var(--lj-text);
+    font-family: var(--lj-font-mono); font-size: 13px; padding: 9px 10px; border-radius: 6px; margin-top: 4px;
+  }
+  .lj-input:focus, .lj-select:focus { outline: none; border-color: var(--lj-gold); }
+  .lj-cal-cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 7px; font-family: var(--lj-font-mono); font-size: 11px; position: relative; cursor: default; gap: 1px; padding: 2px; }
+  .lj-cal-pnl { font-size: 8.5px; line-height: 1; white-space: nowrap; }
+</style>
+
+<div class="lj-root">
+  <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Diario de trading personal con curva de capital, calendario de operaciones, distribución de resultados por activo y registro de operaciones</h2>
+
+  <div class="lj-eyebrow" id="lj-status">Paper trading</div>
+  <div class="lj-title">Tu diario de trading</div>
+  <p class="lj-sub">Cada operación registrada es un dato para tu edge futuro.</p>
+
+  <div class="lj-panel-block">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+      <div>
+        <div class="lj-label">PnL acumulado</div>
+        <div id="lj-total-pnl" style="font-family: var(--lj-font-mono); font-size: 30px; font-weight: 500; margin-top:2px;">$0.00</div>
+      </div>
+      <div style="display:flex; gap:22px;">
+        <div>
+          <div class="lj-label">Win rate</div>
+          <div id="lj-winrate" style="font-family: var(--lj-font-mono); font-size: 16px; margin-top:2px;">--</div>
+        </div>
+        <div>
+          <div class="lj-label">Racha</div>
+          <div id="lj-streak" style="font-family: var(--lj-font-mono); font-size: 16px; margin-top:2px;">--</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: 18px; height: 100px;">
+      <svg id="lj-curve" viewBox="0 0 600 100" preserveAspectRatio="none" style="width:100%; height:100%; overflow:visible;"></svg>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px;">
+    <div style="background: var(--lj-panel); border: 1px solid var(--lj-border); border-radius: 10px; padding: 13px 15px;">
+      <div class="lj-label">Operaciones</div>
+      <div id="lj-count" style="font-family: var(--lj-font-mono); font-size: 18px; margin-top:2px;">0</div>
+    </div>
+    <div style="background: var(--lj-panel); border: 1px solid var(--lj-border); border-radius: 10px; padding: 13px 15px;">
+      <div class="lj-label">Profit factor</div>
+      <div id="lj-pf" style="font-family: var(--lj-font-mono); font-size: 18px; margin-top:2px;">--</div>
+    </div>
+    <div style="background: var(--lj-panel); border: 1px solid var(--lj-border); border-radius: 10px; padding: 13px 15px;">
+      <div class="lj-label">Ganancia media</div>
+      <div id="lj-avgwin" style="font-family: var(--lj-font-mono); font-size: 18px; margin-top:2px; color: var(--lj-gain);">--</div>
+    </div>
+    <div style="background: var(--lj-panel); border: 1px solid var(--lj-border); border-radius: 10px; padding: 13px 15px;">
+      <div class="lj-label">Pérdida media</div>
+      <div id="lj-avgloss" style="font-family: var(--lj-font-mono); font-size: 18px; margin-top:2px; color: var(--lj-loss);">--</div>
+    </div>
+  </div>
+
+  <div class="lj-panel-block">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 14px;">
+      <span class="lj-section-label">Calendario</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="lj-icon-btn" id="lj-cal-prev" aria-label="Mes anterior"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+        <span id="lj-cal-label" style="font-family: var(--lj-font-mono); font-size: 12px; color: var(--lj-text-2); min-width: 90px; text-align:center;">--</span>
+        <button class="lj-icon-btn" id="lj-cal-next" aria-label="Mes siguiente"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div id="lj-cal-weekdays" style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px; margin-bottom:4px;"></div>
+    <div id="lj-cal-grid" style="display:grid; grid-template-columns: repeat(7, 1fr); gap:4px;"></div>
+    <div style="display:flex; gap:16px; margin-top:14px; font-size:11px; color: var(--lj-text-2);">
+      <span><span style="display:inline-block; width:8px; height:8px; border-radius:2px; background: var(--lj-gain-dim); margin-right:5px; vertical-align:-1px;"></span>Ganancia neta del día</span>
+      <span><span style="display:inline-block; width:8px; height:8px; border-radius:2px; background: var(--lj-loss-dim); margin-right:5px; vertical-align:-1px;"></span>Pérdida neta del día</span>
+    </div>
+  </div>
+
+  <div class="lj-panel-block" id="lj-asset-block" style="display:none;">
+    <span class="lj-section-label">PnL por activo</span>
+    <div id="lj-asset-chart" style="margin-top: 16px; display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+
+  <div style="display:flex; justify-content: space-between; align-items:center; margin-bottom: 10px;">
+    <span class="lj-section-label">Operaciones</span>
+    <div style="display:flex; gap:8px;">
+      <button class="lj-btn" id="lj-export" title="Descargar copia de respaldo">Exportar</button>
+      <button class="lj-btn" id="lj-import" title="Cargar copia de respaldo">Importar</button>
+      <input type="file" id="lj-import-file" accept="application/json" style="display:none;">
+      <button class="lj-btn lj-btn-gain" id="lj-toggle-form"><i class="ti ti-plus" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;"></i>Nueva operación</button>
+    </div>
+  </div>
+
+  <div id="lj-form" style="display:none; background: var(--lj-panel); border: 1px solid var(--lj-border); border-radius: 12px; padding: 18px; margin-bottom: 18px;">
+    <div id="lj-form-title" style="font-family: var(--lj-font-serif); font-style: italic; font-size: 15px; color: var(--lj-text-2); margin-bottom: 12px;">Nueva operación</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div><span class="lj-label">Fecha</span><input class="lj-input" type="date" id="f-date"></div>
+      <div><span class="lj-label">Activo</span><input class="lj-input" type="text" id="f-asset" placeholder="NVDA"></div>
+      <div><span class="lj-label">Dirección</span>
+        <select class="lj-select" id="f-side"><option value="long">Long</option><option value="short">Short</option></select>
+      </div>
+      <div><span class="lj-label">Apalancamiento</span><input class="lj-input" type="number" id="f-lev" placeholder="1" step="0.1"></div>
+      <div><span class="lj-label">Precio entrada</span><input class="lj-input" type="number" id="f-entry" placeholder="212.10" step="0.01"></div>
+      <div><span class="lj-label">Precio salida</span><input class="lj-input" type="number" id="f-exit" placeholder="218.40" step="0.01"></div>
+      <div style="grid-column: 1 / -1;"><span class="lj-label">Tamaño (USD notional)</span><input class="lj-input" type="number" id="f-size" placeholder="500" step="1"></div>
+      <div style="grid-column: 1 / -1;"><span class="lj-label">Tesis / setup</span><input class="lj-input" style="font-family: var(--lj-font-sans);" type="text" id="f-thesis" placeholder="Por qué entraste"></div>
+      <div style="grid-column: 1 / -1;"><span class="lj-label">Notas (ejecución, emociones)</span><input class="lj-input" style="font-family: var(--lj-font-sans);" type="text" id="f-notes" placeholder="Seguiste el plan? algo que ajustar?"></div>
+    </div>
+    <div style="display:flex; gap: 10px; margin-top: 14px;">
+      <button class="lj-btn lj-btn-gain" id="lj-save">Guardar operación</button>
+      <button class="lj-btn" id="lj-cancel">Cancelar</button>
+    </div>
+    <div id="lj-form-error" style="color: var(--lj-loss); font-size: 12px; margin-top: 8px; display:none;"></div>
+  </div>
+
+  <div id="lj-list"></div>
+  <div id="lj-empty" style="display:none; text-align:center; padding: 34px 10px; color: var(--lj-text-2);">
+    <div style="font-family: var(--lj-font-serif); font-style: italic; font-size: 17px; color: var(--lj-text);">Aún no hay operaciones</div>
+    <p style="font-size: 13px; margin-top: 6px;">Registra tu primer trade para empezar a ver tu progreso.</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css"></script>
+<script>
+(function() {
+  var STORAGE_KEY = 'journal_trades';
+  var trades = [];
+  var editingId = null;
+  var today = new Date();
+  var calYear = today.getFullYear();
+  var calMonth = today.getMonth();
+  var MONTH_NAMES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var WEEKDAY_LABELS = ['L','M','X','J','V','S','D'];
+
+  var fmtUSD = function(n) {
+    var sign = n < 0 ? '-' : '';
+    return sign + '$' + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+  };
+  var fmtCompact = function(n) {
+    var sign = n < 0 ? '-' : '+';
+    var abs = Math.abs(n);
+    var val = abs >= 1000 ? (abs/1000).toFixed(1) + 'k' : abs.toFixed(0);
+    return sign + '$' + val;
+  };
+  var fmtPct = function(n) { return (n >= 0 ? '+' : '') + n.toFixed(1) + '%'; };
+
+  function computePnl(t) {
+    var pct = t.side === 'long' ? (t.exit - t.entry) / t.entry : (t.entry - t.exit) / t.entry;
+    return { pct: pct * 100, usd: t.size * t.lev * pct };
+  }
+
+  function computeMetrics() {
+    var sorted = trades.slice().sort(function(a,b){ return new Date(a.date) - new Date(b.date); });
+    var cum = 0, curve = [0];
+    var wins = 0, losses = 0, grossWin = 0, grossLoss = 0;
+    sorted.forEach(function(t) {
+      var pnl = computePnl(t).usd;
+      cum += pnl;
+      curve.push(cum);
+      if (pnl >= 0) { wins++; grossWin += pnl; } else { losses++; grossLoss += Math.abs(pnl); }
+    });
+    var total = sorted.length;
+    var streak = 0, streakType = null;
+    for (var i = sorted.length - 1; i >= 0; i--) {
+      var pnl = computePnl(sorted[i]).usd;
+      var type = pnl >= 0 ? 'win' : 'loss';
+      if (streakType === null) { streakType = type; streak = 1; }
+      else if (type === streakType) { streak++; }
+      else break;
+    }
+    return {
+      curve: curve, totalPnl: cum, total: total,
+      winRate: total ? (wins/total*100) : null,
+      profitFactor: grossLoss > 0 ? (grossWin/grossLoss) : null,
+      avgWin: wins ? (grossWin/wins) : null,
+      avgLoss: losses ? (grossLoss/losses) : null,
+      streak: streak, streakType: streakType
+    };
+  }
+
+  function drawCurve(curve) {
+    var svg = document.getElementById('lj-curve');
+    if (curve.length < 2) { svg.innerHTML = '<line x1="0" y1="50" x2="600" y2="50" stroke="#263229" stroke-width="1"/>'; return; }
+    var min = Math.min.apply(null, curve), max = Math.max.apply(null, curve);
+    var range = (max - min) || 1;
+    var padY = range * 0.15;
+    min -= padY; max += padY;
+    var w = 600, h = 100;
+    var pts = curve.map(function(v, i) {
+      var x = (i / (curve.length - 1)) * w;
+      var y = h - ((v - min) / (max - min)) * h;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+    var last = curve[curve.length - 1];
+    var color = last >= 0 ? '#4FD1A5' : '#E2685A';
+    var zeroY = h - ((0 - min) / (max - min)) * h;
+    svg.innerHTML =
+      '<line x1="0" y1="' + zeroY.toFixed(1) + '" x2="600" y2="' + zeroY.toFixed(1) + '" stroke="#263229" stroke-width="1" stroke-dasharray="3,3"/>' +
+      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2"/>';
+  }
+
+  function tradesByDay() {
+    var map = {};
+    trades.forEach(function(t) {
+      if (!map[t.date]) map[t.date] = [];
+      map[t.date].push(t);
+    });
+    return map;
+  }
+
+  function renderCalendar() {
+    document.getElementById('lj-cal-label').textContent = MONTH_NAMES[calMonth] + ' ' + calYear;
+    var wd = document.getElementById('lj-cal-weekdays');
+    wd.innerHTML = WEEKDAY_LABELS.map(function(d) {
+      return '<div style="text-align:center; font-size:10px; color: var(--lj-text-3); font-family: var(--lj-font-mono);">' + d + '</div>';
+    }).join('');
+
+    var grid = document.getElementById('lj-cal-grid');
+    var byDay = tradesByDay();
+    var firstOfMonth = new Date(calYear, calMonth, 1);
+    var startOffset = (firstOfMonth.getDay() + 6) % 7;
+    var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    var cells = [];
+    for (var i = 0; i < startOffset; i++) { cells.push('<div></div>'); }
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateStr = calYear + '-' + String(calMonth+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+      var dayTrades = byDay[dateStr];
+      var netPnl = 0, textColor = 'var(--lj-text-2)', bg = 'transparent', pnlColor = 'transparent';
+      if (dayTrades) {
+        netPnl = dayTrades.reduce(function(sum, t) { return sum + computePnl(t).usd; }, 0);
+        bg = netPnl >= 0 ? 'var(--lj-gain-dim)' : 'var(--lj-loss-dim)';
+        pnlColor = netPnl >= 0 ? 'var(--lj-gain)' : 'var(--lj-loss)';
+        textColor = 'var(--lj-text)';
+      }
+      var title = dayTrades ? (dayTrades.length + ' operación(es), ' + fmtUSD(netPnl)) : '';
+      cells.push('<div class="lj-cal-cell" style="background:' + bg + '; color:' + textColor + ';" title="' + title + '">' +
+        '<span>' + d + '</span>' +
+        (dayTrades ? '<span class="lj-cal-pnl" style="color:' + pnlColor + ';">' + fmtCompact(netPnl) + '</span>' : '') +
+      '</div>');
+    }
+    grid.innerHTML = cells.join('');
+  }
+
+  function renderAssetChart() {
+    var block = document.getElementById('lj-asset-block');
+    var chart = document.getElementById('lj-asset-chart');
+    if (!trades.length) { block.style.display = 'none'; return; }
+    block.style.display = 'block';
+
+    var byAsset = {};
+    trades.forEach(function(t) {
+      var pnl = computePnl(t).usd;
+      byAsset[t.asset] = (byAsset[t.asset] || 0) + pnl;
+    });
+    var entries = Object.keys(byAsset).map(function(k) { return { asset: k, pnl: byAsset[k] }; });
+    entries.sort(function(a,b) { return Math.abs(b.pnl) - Math.abs(a.pnl); });
+    var maxAbs = Math.max.apply(null, entries.map(function(e) { return Math.abs(e.pnl); })) || 1;
+
+    chart.innerHTML = entries.map(function(e) {
+      var pct = Math.max(4, (Math.abs(e.pnl) / maxAbs) * 100);
+      var color = e.pnl >= 0 ? 'var(--lj-gain)' : 'var(--lj-loss)';
+      return '<div>' +
+        '<div style="display:flex; justify-content:space-between; font-family: var(--lj-font-mono); font-size:12px; margin-bottom:4px;">' +
+          '<span>' + e.asset + '</span><span style="color:' + color + ';">' + fmtUSD(e.pnl) + '</span>' +
+        '</div>' +
+        '<div style="background: var(--lj-panel-2); border-radius: 4px; height:6px; overflow:hidden;">' +
+          '<div style="width:' + pct.toFixed(0) + '%; height:100%; background:' + color + ';"></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function render() {
+    var m = computeMetrics();
+    document.getElementById('lj-total-pnl').textContent = fmtUSD(m.totalPnl);
+    document.getElementById('lj-total-pnl').style.color = m.totalPnl >= 0 ? 'var(--lj-gain)' : 'var(--lj-loss)';
+    document.getElementById('lj-winrate').textContent = m.winRate === null ? '--' : m.winRate.toFixed(0) + '%';
+    document.getElementById('lj-streak').textContent = m.streak === 0 ? '--' : m.streak + ' ' + (m.streakType === 'win' ? 'ganadoras' : 'perdedoras');
+    document.getElementById('lj-count').textContent = m.total;
+    document.getElementById('lj-pf').textContent = m.profitFactor === null ? '--' : m.profitFactor.toFixed(2);
+    document.getElementById('lj-avgwin').textContent = m.avgWin === null ? '--' : fmtUSD(m.avgWin);
+    document.getElementById('lj-avgloss').textContent = m.avgLoss === null ? '--' : fmtUSD(-m.avgLoss);
+    drawCurve(m.curve);
+    renderCalendar();
+    renderAssetChart();
+
+    var list = document.getElementById('lj-list');
+    var empty = document.getElementById('lj-empty');
+    if (!trades.length) { list.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    var sorted = trades.slice().sort(function(a,b){ return new Date(b.date) - new Date(a.date); });
+    list.innerHTML = sorted.map(function(t) {
+      var pnl = computePnl(t);
+      var color = pnl.usd >= 0 ? 'var(--lj-gain)' : 'var(--lj-loss)';
+      var sideLabel = t.side === 'long' ? 'Long' : 'Short';
+      return '<div style="border-bottom: 1px solid var(--lj-border-soft); padding: 13px 2px; display:flex; justify-content:space-between; align-items:center; gap:10px;">' +
+        '<div>' +
+          '<div style="display:flex; align-items:center; gap:8px;">' +
+            '<span style="font-family: var(--lj-font-mono); font-size:14px; font-weight:500;">' + t.asset + '</span>' +
+            '<span style="font-size:11px; padding:2px 7px; border-radius:20px; border:1px solid var(--lj-border); color: var(--lj-text-2);">' + sideLabel + '</span>' +
+            '<span style="font-size:11px; color: var(--lj-text-3);">' + t.date + '</span>' +
+          '</div>' +
+          (t.thesis ? '<div style="font-size:12px; color: var(--lj-text-2); margin-top:3px; max-width:380px;">' + t.thesis + '</div>' : '') +
+        '</div>' +
+        '<div style="display:flex; align-items:center; gap:14px;">' +
+          '<div style="text-align:right;">' +
+            '<div style="font-family: var(--lj-font-mono); font-size:14px; color:' + color + ';">' + fmtUSD(pnl.usd) + '</div>' +
+            '<div style="font-family: var(--lj-font-mono); font-size:11px; color: var(--lj-text-3);">' + fmtPct(pnl.pct) + '</div>' +
+          '</div>' +
+          '<button data-id="' + t.id + '" class="lj-edit" style="background:none; border:1px solid var(--lj-border); border-radius:6px; color: var(--lj-text-2); cursor:pointer; font-size:11px; font-family: var(--lj-font-sans); padding:5px 9px; display:flex; align-items:center; gap:4px;"><i class="ti ti-edit" aria-hidden="true" style="font-size:14px;"></i>Editar</button>' +
+          '<button data-id="' + t.id + '" class="lj-del" style="background:none; border:1px solid var(--lj-border); border-radius:6px; color: var(--lj-text-2); cursor:pointer; font-size:11px; font-family: var(--lj-font-sans); padding:5px 9px; display:flex; align-items:center; gap:4px;"><i class="ti ti-trash" aria-hidden="true" style="font-size:14px;"></i>Borrar</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    Array.prototype.forEach.call(document.querySelectorAll('.lj-del'), function(btn) {
+      btn.addEventListener('click', function() { removeTrade(btn.getAttribute('data-id')); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.lj-edit'), function(btn) {
+      btn.addEventListener('click', function() { openEditForm(btn.getAttribute('data-id')); });
+    });
+  }
+
+  function setStatus(msg) { document.getElementById('lj-status').textContent = msg; }
+
+  async function load() {
+    setStatus('Paper trading · cargando');
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      trades = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      trades = [];
+    }
+    setStatus('Paper trading · guardado en este navegador');
+    render();
+  }
+
+  async function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
+    } catch (e) {
+      setStatus('No se pudo guardar. Intenta de nuevo.');
+    }
+  }
+
+  async function removeTrade(id) {
+    trades = trades.filter(function(t) { return t.id !== id; });
+    render();
+    await persist();
+  }
+
+  function showError(msg) {
+    var el = document.getElementById('lj-form-error');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function openEditForm(id) {
+    var t = trades.find(function(x) { return x.id === id; });
+    if (!t) return;
+    editingId = id;
+    document.getElementById('f-date').value = t.date;
+    document.getElementById('f-asset').value = t.asset;
+    document.getElementById('f-side').value = t.side;
+    document.getElementById('f-lev').value = t.lev;
+    document.getElementById('f-entry').value = t.entry;
+    document.getElementById('f-exit').value = t.exit;
+    document.getElementById('f-size').value = t.size;
+    document.getElementById('f-thesis').value = t.thesis || '';
+    document.getElementById('f-notes').value = t.notes || '';
+    document.getElementById('lj-save').textContent = 'Guardar cambios';
+    document.getElementById('lj-form-title').textContent = 'Editar operación';
+    document.getElementById('lj-form').style.display = 'block';
+    try { document.getElementById('lj-form').scrollIntoView(); } catch (e) {}
+  }
+
+  function resetForm() {
+    editingId = null;
+    document.getElementById('lj-save').textContent = 'Guardar operación';
+    document.getElementById('lj-form-title').textContent = 'Nueva operación';
+    document.getElementById('f-asset').value = '';
+    document.getElementById('f-entry').value = '';
+    document.getElementById('f-exit').value = '';
+    document.getElementById('f-size').value = '';
+    document.getElementById('f-thesis').value = '';
+    document.getElementById('f-notes').value = '';
+  }
+
+  document.getElementById('lj-export').addEventListener('click', function() {
+    var blob = new Blob([JSON.stringify(trades, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'journal_operaciones_' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('lj-import').addEventListener('click', function() {
+    document.getElementById('lj-import-file').click();
+  });
+
+  document.getElementById('lj-import-file').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = async function() {
+      try {
+        var imported = JSON.parse(reader.result);
+        if (!Array.isArray(imported)) throw new Error('formato inválido');
+        trades = imported;
+        render();
+        await persist();
+      } catch (err) {
+        setStatus('El archivo no tiene un formato válido.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('lj-cal-prev').addEventListener('click', function() {
+    calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  });
+  document.getElementById('lj-cal-next').addEventListener('click', function() {
+    calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  });
+
+  document.getElementById('lj-toggle-form').addEventListener('click', function() {
+    var form = document.getElementById('lj-form');
+    var wasOpen = form.style.display === 'block';
+    if (wasOpen) { form.style.display = 'none'; return; }
+    resetForm();
+    document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+    form.style.display = 'block';
+  });
+  document.getElementById('lj-cancel').addEventListener('click', function() {
+    document.getElementById('lj-form').style.display = 'none';
+    resetForm();
+  });
+
+  document.getElementById('lj-save').addEventListener('click', async function() {
+    var date = document.getElementById('f-date').value;
+    var asset = document.getElementById('f-asset').value.trim().toUpperCase();
+    var side = document.getElementById('f-side').value;
+    var lev = parseFloat(document.getElementById('f-lev').value) || 1;
+    var entry = parseFloat(document.getElementById('f-entry').value);
+    var exit = parseFloat(document.getElementById('f-exit').value);
+    var size = parseFloat(document.getElementById('f-size').value);
+    var thesis = document.getElementById('f-thesis').value.trim();
+    var notes = document.getElementById('f-notes').value.trim();
+
+    document.getElementById('lj-form-error').style.display = 'none';
+    if (!date || !asset || isNaN(entry) || isNaN(exit) || isNaN(size) || size <= 0 || entry <= 0) {
+      showError('Completa fecha, activo, precios y tamaño con valores válidos.');
+      return;
+    }
+
+    if (editingId) {
+      var idx = trades.findIndex(function(x) { return x.id === editingId; });
+      if (idx !== -1) {
+        trades[idx] = { id: editingId, date: date, asset: asset, side: side, lev: lev,
+          entry: entry, exit: exit, size: size, thesis: thesis, notes: notes };
+      }
+    } else {
+      trades.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+        date: date, asset: asset, side: side, lev: lev,
+        entry: entry, exit: exit, size: size, thesis: thesis, notes: notes
+      });
+    }
+
+    resetForm();
+    document.getElementById('lj-form').style.display = 'none';
+
+    var d = new Date(date);
+    calYear = d.getFullYear(); calMonth = d.getMonth();
+
+    render();
+    await persist();
+  });
+
+  load();
+})();
+</script>
